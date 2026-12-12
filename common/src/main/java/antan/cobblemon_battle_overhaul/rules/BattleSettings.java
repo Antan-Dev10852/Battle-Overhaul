@@ -1,0 +1,131 @@
+package antan.cobblemon_battle_overhaul.rules;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class BattleSettings {
+    public BattleFormat format = BattleFormat.NORMAL;
+    public String eloPool = "";
+    public int teamSize = 6;
+    public int maxPokemonPerTeam = 6;
+    public int levelCap = 0;
+    public int normalizeLevel = 0;
+    public boolean setMode = false;
+    public int turnTimerSeconds = 45;
+    public int playerTimerSeconds = 420;
+    public int battleTimerSeconds = 1200;
+
+    public boolean allowLegendary = true;
+    public boolean allowMythical = true;
+    public boolean allowParadox = true;
+    public boolean allowDuplicateSpecies = true;
+    public boolean allowDuplicateItems = true;
+    public boolean allowHeldItems = true;
+    public List<String> bannedSpecies = new ArrayList<>();
+    public List<String> bannedTypes = new ArrayList<>();
+    public List<String> bannedAbilities = new ArrayList<>();
+    public List<String> bannedMoves = new ArrayList<>();
+    public List<String> bannedItems = new ArrayList<>();
+
+    public boolean teamPreview = false;
+    public boolean speciesClause = false;
+    public boolean itemClause = false;
+    public boolean doubleItemClause = false;
+    public int abilityClause = 0;
+    public boolean sleepClause = false;
+    public boolean evasionClause = false;
+    public boolean evasionMovesClause = false;
+    public boolean evasionAbilitiesClause = false;
+    public boolean evasionItemsClause = false;
+    public boolean accuracyMovesClause = false;
+    public boolean ohkoClause = false;
+    public boolean sleepMovesClause = false;
+    public boolean gravitySleepClause = false;
+    public boolean moodyClause = false;
+    public boolean swaggerClause = false;
+    public boolean batonPassClause = false;
+    public boolean zMoveClause = false;
+    public boolean gemsClause = false;
+    public boolean littleCup = false;
+    public boolean notFullyEvolved = false;
+    public boolean nfeClause = false;
+    public int maxTotalLevel = 0;
+    public String monotype = "";
+    public boolean freezeClause = false;
+    public boolean endlessBattleClause = false;
+    public boolean inverseBattle = false;
+    public boolean terastalClause = false;
+    public boolean megaRayquazaClause = false;
+    public boolean randomTeams = false;
+    public boolean hideOpponentInfo = false;
+    public boolean showItems = false;
+    public boolean showAbilities = false;
+    public boolean allowSpectators = false;
+
+    public Map<String, Object> asMap() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("format", format);
+        map.put("eloPool", eloPool);
+        map.put("teamSize", teamSize);
+        map.put("maxPokemonPerTeam", maxPokemonPerTeam);
+        map.put("levelCap", levelCap);
+        map.put("normalizeLevel", normalizeLevel);
+        map.put("setMode", setMode);
+        map.put("turnTimerSeconds", turnTimerSeconds);
+        map.put("playerTimerSeconds", playerTimerSeconds);
+        map.put("battleTimerSeconds", battleTimerSeconds);
+        map.put("allowLegendary", allowLegendary);
+        map.put("allowMythical", allowMythical);
+        map.put("allowParadox", allowParadox);
+        map.put("allowDuplicateSpecies", allowDuplicateSpecies);
+        map.put("allowDuplicateItems", allowDuplicateItems);
+        map.put("allowHeldItems", allowHeldItems);
+        map.put("bannedSpecies", bannedSpecies);
+        map.put("bannedTypes", bannedTypes);
+        map.put("bannedAbilities", bannedAbilities);
+        map.put("bannedMoves", bannedMoves);
+        map.put("bannedItems", bannedItems);
+        map.put("teamPreview", teamPreview);
+        map.put("speciesClause", speciesClause);
+        map.put("itemClause", itemClause);
+        map.put("doubleItemClause", doubleItemClause);
+        map.put("abilityClause", abilityClause);
+        map.put("sleepClause", sleepClause);
+        map.put("evasionClause", evasionClause);
+        map.put("evasionMovesClause", evasionMovesClause);
+        map.put("evasionAbilitiesClause", evasionAbilitiesClause);
+        map.put("evasionItemsClause", evasionItemsClause);
+        map.put("accuracyMovesClause", accuracyMovesClause);
+        map.put("ohkoClause", ohkoClause);
+        map.put("sleepMovesClause", sleepMovesClause);
+        map.put("gravitySleepClause", gravitySleepClause);
+        map.put("moodyClause", moodyClause);
+        map.put("swaggerClause", swaggerClause);
+        map.put("batonPassClause", batonPassClause);
+        map.put("zMoveClause", zMoveClause);
+        map.put("gemsClause", gemsClause);
+        map.put("littleCup", littleCup);
+        map.put("notFullyEvolved", notFullyEvolved);
+        map.put("nfeClause", nfeClause);
+        map.put("maxTotalLevel", maxTotalLevel);
+        map.put("monotype", monotype);
+        map.put("freezeClause", freezeClause);
+        map.put("endlessBattleClause", endlessBattleClause);
+        map.put("inverseBattle", inverseBattle);
+        map.put("terastalClause", terastalClause);
+        map.put("megaRayquazaClause", megaRayquazaClause);
+        map.put("randomTeams", randomTeams);
+        map.put("hideOpponentInfo", hideOpponentInfo);
+        map.put("showItems", showItems);
+        map.put("showAbilities", showAbilities);
+        map.put("allowSpectators", allowSpectators);
+        return map;
+    }
+
+    public BattleSettings copy() {
+        BattleSettings copy = SettingsJson.fromJson(SettingsJson.toJson(this));
+        return copy == null ? new BattleSettings() : copy;
+    }
+}

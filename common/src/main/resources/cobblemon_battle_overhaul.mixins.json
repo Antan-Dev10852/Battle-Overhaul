@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "antan.cobblemon_battle_overhaul.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ChallengeHandlerMixin", "BattleRegistryDisconnectMixin", "PokemonBattleTickMixin"],
+  "client": ["BattleConfigureGuiMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

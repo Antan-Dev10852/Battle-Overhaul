@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemon_battle_overhaul",
+  "version": "${version}",
+  "name": "Cobblemon Battle Overhaul",
+  "description": "Customizable Cobblemon battles with presets, per-format leaderboards, tournaments, Showdown-style replays, and reconnectable battles.",
+  "authors": ["diax"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/cobblemon_battle_overhaul/icon.png",
+  "environment": "*",
+  "mixins": ["cobblemon_battle_overhaul.mixins.json"],
+  "entrypoints": {
+    "main": ["antan.cobblemon_battle_overhaul.fabric.CobblemonBattleOverhaulFabric"],
+    "client": ["antan.cobblemon_battle_overhaul.fabric.client.CobblemonBattleOverhaulFabricClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.116.6+1.21.1",
+    "cobblemon": "*"
+  }
+}

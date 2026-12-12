@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All-Rights-Reserved"
+
+[[mixins]]
+config = "cobblemon_battle_overhaul.mixins.json"
+
+[[mods]]
+modId = "cobblemon_battle_overhaul"
+version = "${version}"
+displayName = "Cobblemon Battle Overhaul"
+authors = "diax"
+logoFile = "assets/cobblemon_battle_overhaul/icon.png"
+description = '''Customizable Cobblemon battles with presets, per-format leaderboards, tournaments, Showdown-style replays, and reconnectable battles.'''
+
+[[dependencies.cobblemon_battle_overhaul]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.172,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cobblemon_battle_overhaul]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.cobblemon_battle_overhaul]]
+modId = "cobblemon"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

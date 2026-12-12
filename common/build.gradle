@@ -1,0 +1,9 @@
+architectury {
+    common(rootProject.enabled_platforms.split(','))
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modCompileOnly fileTree(dir: rootProject.file('libs'), include: ['*.jar'], exclude: ['*neoforge*.jar'])
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${rootProject.kotlin_stdlib_version}"
+}
