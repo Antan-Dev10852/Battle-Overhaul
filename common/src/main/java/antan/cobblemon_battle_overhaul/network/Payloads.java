@@ -15,6 +15,7 @@ public final class Payloads {
         registrar.toServer(TournamentActionPayload.ID, TournamentActionPayload.CODEC);
         registrar.toServer(TournamentCreatePayload.ID, TournamentCreatePayload.CODEC);
         registrar.toServer(BattleInformationRequestPayload.ID, BattleInformationRequestPayload.CODEC);
+        registrar.toServer(RandomQueueActionPayload.ID, RandomQueueActionPayload.CODEC);
         registrar.toClient(TeamPreviewPayload.ID, TeamPreviewPayload.CODEC);
         registrar.toClient(OpenChallengePayload.ID, OpenChallengePayload.CODEC);
         registrar.toClient(InvitationPayload.ID, InvitationPayload.CODEC);

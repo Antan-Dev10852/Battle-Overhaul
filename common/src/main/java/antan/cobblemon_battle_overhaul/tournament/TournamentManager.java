@@ -7,6 +7,7 @@ import antan.cobblemon_battle_overhaul.CobblemonBattleOverhaul;
 import antan.cobblemon_battle_overhaul.battle.BattleRuntime;
 import antan.cobblemon_battle_overhaul.battle.EloManager;
 import antan.cobblemon_battle_overhaul.config.ConfigManager;
+import antan.cobblemon_battle_overhaul.permission.BattlePermissions;
 import antan.cobblemon_battle_overhaul.challenge.ChallengeContext;
 import antan.cobblemon_battle_overhaul.network.TournamentAdminOpenPayload;
 import antan.cobblemon_battle_overhaul.network.TournamentViewPayload;
@@ -122,8 +123,8 @@ public final class TournamentManager {
     }
 
     private static void openCreator(ServerPlayer player, String tab, String selectedId, String message) {
-        if (!isOperator(player)) {
-            player.displayClientMessage(Component.literal("Only server operators can use the Tournament Creator.").withStyle(ChatFormatting.RED), true);
+        if (!BattlePermissions.has(player, BattlePermissions.Node.TOURNAMENT_CREATE)) {
+            player.displayClientMessage(Component.literal("You do not have permission to use the Tournament Creator.").withStyle(ChatFormatting.RED), true);
             return;
         }
         BattleSettings initial = ConfigManager.get().defaultSettings.copy();
@@ -167,8 +168,8 @@ public final class TournamentManager {
     }
 
     public static void createFromDraft(ServerPlayer player, String draftJson) {
-        if (!isOperator(player)) {
-            player.displayClientMessage(Component.literal("Only server operators can create tournaments.").withStyle(ChatFormatting.RED), true);
+        if (!BattlePermissions.has(player, BattlePermissions.Node.TOURNAMENT_CREATE)) {
+            player.displayClientMessage(Component.literal("You do not have permission to create tournaments.").withStyle(ChatFormatting.RED), true);
             return;
         }
         if (draftJson == null || draftJson.length() > (1 << 20)) {
@@ -316,11 +317,6 @@ public final class TournamentManager {
         if (view.bracketPreviewTruncated) {
             view.previewNote += " Showing first " + ADMIN_BRACKET_PREVIEW_LIMIT + " of " + matches.size() + " matches.";
         }
-    }
-
-    private static boolean isOperator(ServerPlayer player) {
-        return player.getServer() != null
-                && player.getServer().getPlayerList().isOp(player.getGameProfile());
     }
 
     private static String createCustom(TournamentDraft draft) {
@@ -886,6 +882,7 @@ public final class TournamentManager {
             if (champion != null) champion.placement = 1;
             if (runnerUp != null) runnerUp.placement = 2;
         }
+        TournamentAnnouncer.matchResult(server, tournament, match, winner, loser);
         progressAfterMatch(tournament);
     }
 
@@ -974,6 +971,7 @@ public final class TournamentManager {
             tournament.results.add("#" + entrant.placement + " " + entrant.playerName + ": "
                     + entrant.points + " pts · " + entrant.wins + "W-" + entrant.draws + "D-" + entrant.losses + "L");
         }
+        TournamentAnnouncer.finished(tournament, champion, runnerUp);
     }
 
     private static Comparator<Tournament.Entrant> standingComparator() {
@@ -1185,8 +1183,8 @@ public final class TournamentManager {
     public static void action(ServerPlayer player, String action, String id, String argument) {
         if ("admin_start".equals(action) || "admin_cancel".equals(action)
                 || "admin_refresh".equals(action) || "admin_select".equals(action)) {
-            if (!isOperator(player)) {
-                player.displayClientMessage(Component.literal("Only server operators can manage tournaments here.").withStyle(ChatFormatting.RED), true);
+            if (!BattlePermissions.has(player, BattlePermissions.Node.TOURNAMENT_MANAGE)) {
+                player.displayClientMessage(Component.literal("You do not have permission to manage tournaments here.").withStyle(ChatFormatting.RED), true);
                 return;
             }
             if ("admin_refresh".equals(action) || "admin_select".equals(action)) {

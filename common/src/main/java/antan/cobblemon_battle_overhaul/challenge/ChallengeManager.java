@@ -148,6 +148,11 @@ public final class ChallengeManager {
             error(from, "You cannot challenge yourself.");
             return false;
         }
+        int wait = antan.cobblemon_battle_overhaul.abuse.AntiAbuse.challengeWaitSeconds(from.getUUID(), toId);
+        if (wait > 0) {
+            error(from, "Please wait " + wait + " more second" + (wait == 1 ? "" : "s") + " before sending another challenge.");
+            return false;
+        }
         BattleBackend backend = BattleRuntime.backend();
         if (antan.cobblemon_battle_overhaul.battle.BattleLauncher.isPending(from.getUUID()) || antan.cobblemon_battle_overhaul.battle.BattleLauncher.isPending(to.getUUID())) {
             error(from, "One of the players already has a battle starting.");
@@ -214,6 +219,7 @@ public final class ChallengeManager {
         }
         long expires = System.currentTimeMillis() + config.invitationExpirySeconds * 1000L;
         PENDING.add(new Challenge(from.getUUID(), toId, settings, expires));
+        antan.cobblemon_battle_overhaul.abuse.AntiAbuse.recordChallenge(from.getUUID(), toId);
         ChallengeContext context = ChallengeContext.build(to, settings);
         Services.NETWORK_SERVER.send(to, new InvitationPayload(from.getUUID(), from.getName().getString(),
                 SettingsJson.toJson(settings), config.invitationExpirySeconds, context.toJson(), false));
@@ -281,6 +287,40 @@ public final class ChallengeManager {
             to.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY));
         }
         backend.start(from, to, settings);
+    }
+
+    public static List<String> teamErrorsFor(ServerPlayer player, BattleSettings settings) {
+        return teamErrors(player, settings);
+    }
+
+    public static boolean startQueued(ServerPlayer first, ServerPlayer second, BattleSettings settings) {
+        BattleBackend backend = BattleRuntime.backend();
+        if (antan.cobblemon_battle_overhaul.battle.BattleLauncher.isPending(first.getUUID())
+                || antan.cobblemon_battle_overhaul.battle.BattleLauncher.isPending(second.getUUID())
+                || backend.isInBattle(first) || backend.isInBattle(second)) {
+            error(first, "The match could not start because a player is already in a battle.");
+            error(second, "The match could not start because a player is already in a battle.");
+            return false;
+        }
+        List<String> errors = new ArrayList<>(SettingsValidator.validate(settings, ConfigManager.get(), backend.capabilities()));
+        errors.addAll(teamErrors(first, settings));
+        errors.addAll(teamErrors(second, settings));
+        if (!errors.isEmpty()) {
+            for (String message : errors) {
+                error(first, "- " + message);
+                error(second, "- " + message);
+            }
+            return false;
+        }
+        removeInvolving(first.getUUID());
+        removeInvolving(second.getUUID());
+        PREVIOUS.put(pair(first.getUUID(), second.getUUID()), new Previous(settings.copy(), System.currentTimeMillis()));
+        for (String line : RuleSummary.lines(settings)) {
+            first.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY));
+            second.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY));
+        }
+        backend.start(first, second, settings);
+        return true;
     }
 
     public static void decline(ServerPlayer to, UUID fromId) {

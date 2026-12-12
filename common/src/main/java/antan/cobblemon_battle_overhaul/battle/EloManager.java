@@ -187,22 +187,27 @@ public final class EloManager {
     }
 
     public static Change recordWin(UUID winnerId, UUID loserId, String pool) {
+        return recordWin(winnerId, loserId, pool, 1.0);
+    }
+
+    public static Change recordWin(UUID winnerId, UUID loserId, String pool, double scale) {
+        double k = K_FACTOR * scale;
         if (winnerId == null || loserId == null || winnerId.equals(loserId)) return null;
         String key = normalizePoolKey(pool);
         int winnerBefore = rating(winnerId, key);
         int loserBefore = rating(loserId, key);
         double expectedWinner = expected(winnerBefore, loserBefore);
         double expectedLoser = 1.0 - expectedWinner;
-        int winnerAfter = Math.max(MIN_RATING, winnerBefore + (int) Math.round(K_FACTOR * (1.0 - expectedWinner)));
-        int loserAfter = Math.max(MIN_RATING, loserBefore + (int) Math.round(K_FACTOR * (0.0 - expectedLoser)));
+        int winnerAfter = Math.max(MIN_RATING, winnerBefore + (int) Math.round(k * (1.0 - expectedWinner)));
+        int loserAfter = Math.max(MIN_RATING, loserBefore + (int) Math.round(k * (0.0 - expectedLoser)));
         int globalWinnerBefore = globalRating(winnerId);
         int globalLoserBefore = globalRating(loserId);
         double expectedGlobalWinner = expected(globalWinnerBefore, globalLoserBefore);
         double expectedGlobalLoser = 1.0 - expectedGlobalWinner;
         int globalWinnerAfter = Math.max(MIN_RATING, globalWinnerBefore
-                + (int) Math.round(K_FACTOR * (1.0 - expectedGlobalWinner)));
+                + (int) Math.round(k * (1.0 - expectedGlobalWinner)));
         int globalLoserAfter = Math.max(MIN_RATING, globalLoserBefore
-                + (int) Math.round(K_FACTOR * (0.0 - expectedGlobalLoser)));
+                + (int) Math.round(k * (0.0 - expectedGlobalLoser)));
         setRating(winnerId, key, winnerAfter);
         setRating(loserId, key, loserAfter);
         setGlobalRating(winnerId, globalWinnerAfter);
@@ -217,22 +222,27 @@ public final class EloManager {
     }
 
     public static Change recordDraw(UUID firstId, UUID secondId, String pool) {
+        return recordDraw(firstId, secondId, pool, 1.0);
+    }
+
+    public static Change recordDraw(UUID firstId, UUID secondId, String pool, double scale) {
+        double k = K_FACTOR * scale;
         if (firstId == null || secondId == null || firstId.equals(secondId)) return null;
         String key = normalizePoolKey(pool);
         int firstBefore = rating(firstId, key);
         int secondBefore = rating(secondId, key);
         double expectedFirst = expected(firstBefore, secondBefore);
         double expectedSecond = 1.0 - expectedFirst;
-        int firstAfter = Math.max(MIN_RATING, firstBefore + (int) Math.round(K_FACTOR * (0.5 - expectedFirst)));
-        int secondAfter = Math.max(MIN_RATING, secondBefore + (int) Math.round(K_FACTOR * (0.5 - expectedSecond)));
+        int firstAfter = Math.max(MIN_RATING, firstBefore + (int) Math.round(k * (0.5 - expectedFirst)));
+        int secondAfter = Math.max(MIN_RATING, secondBefore + (int) Math.round(k * (0.5 - expectedSecond)));
         int globalFirstBefore = globalRating(firstId);
         int globalSecondBefore = globalRating(secondId);
         double expectedGlobalFirst = expected(globalFirstBefore, globalSecondBefore);
         double expectedGlobalSecond = 1.0 - expectedGlobalFirst;
         int globalFirstAfter = Math.max(MIN_RATING, globalFirstBefore
-                + (int) Math.round(K_FACTOR * (0.5 - expectedGlobalFirst)));
+                + (int) Math.round(k * (0.5 - expectedGlobalFirst)));
         int globalSecondAfter = Math.max(MIN_RATING, globalSecondBefore
-                + (int) Math.round(K_FACTOR * (0.5 - expectedGlobalSecond)));
+                + (int) Math.round(k * (0.5 - expectedGlobalSecond)));
         setRating(firstId, key, firstAfter);
         setRating(secondId, key, secondAfter);
         setGlobalRating(firstId, globalFirstAfter);

@@ -45,6 +45,12 @@ public class BattleConfig {
     public List<String> bannedItems = new ArrayList<>();
     public List<String> disabledOptions = new ArrayList<>();
     public Map<String, BattleSettings> serverPresets = defaultPresets();
+    public QueueSettings queue = new QueueSettings();
+    public AbuseSettings antiAbuse = new AbuseSettings();
+    public RewardSettings rewards = new RewardSettings();
+    public DiscordSettings discord = new DiscordSettings();
+    public AnnouncementSettings announcements = new AnnouncementSettings();
+    public PermissionSettings permissions = new PermissionSettings();
 
     private static BattleSettings defaultRandomBattleSettings() {
         BattleSettings settings = new BattleSettings();
@@ -178,5 +184,28 @@ public class BattleConfig {
             }
         }
         serverPresets = cleaned;
+        if (queue == null) {
+            queue = new QueueSettings();
+        }
+        queue.validate();
+        if (antiAbuse == null) {
+            antiAbuse = new AbuseSettings();
+        }
+        antiAbuse.validate();
+        if (rewards == null) {
+            rewards = new RewardSettings();
+        }
+        rewards.validate();
+        if (discord == null) {
+            discord = new DiscordSettings();
+        }
+        discord.validate();
+        if (announcements == null) {
+            announcements = new AnnouncementSettings();
+        }
+        if (permissions == null) {
+            permissions = new PermissionSettings();
+        }
+        permissions.validate();
     }
 }

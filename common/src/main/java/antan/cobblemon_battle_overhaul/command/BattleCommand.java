@@ -30,6 +30,8 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import antan.cobblemon_battle_overhaul.queue.QueueManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
@@ -54,6 +56,14 @@ public final class BattleCommand {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(BattleCommand::rematch)))
                         .then(Commands.literal("cancel").executes(BattleCommand::cancel))
+                        .then(Commands.literal("queue")
+                                .then(Commands.literal("join")
+                                        .then(Commands.argument("preset", StringArgumentType.greedyString())
+                                                .suggests((context, builder) -> SharedSuggestionProvider
+                                                        .suggest(QueueManager.poolNames(), builder))
+                                                .executes(BattleCommand::queueJoin)))
+                                .then(Commands.literal("leave").executes(BattleCommand::queueLeave))
+                                .then(Commands.literal("status").executes(BattleCommand::queueStatus)))
                         .then(Commands.literal("resume").executes(BattleCommand::resume))
                         .then(Commands.literal("settings").executes(BattleCommand::settings))
                         .then(Commands.literal("presets").executes(BattleCommand::presets))
@@ -68,13 +78,13 @@ public final class BattleCommand {
                                 .then(Commands.literal("preview").executes(BattleCommand::testPreview)))
                         .then(Commands.literal("tournament")
                                 .then(Commands.literal("create")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("name", StringArgumentType.word())
                                                         .then(Commands.argument("format", StringArgumentType.word())
                                                                 .executes(BattleCommand::tournamentCreate)))))
                                 .then(Commands.literal("configure")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("bracket", StringArgumentType.word())
                                                         .then(Commands.argument("seeding", StringArgumentType.word())
@@ -85,59 +95,59 @@ public final class BattleCommand {
                                                                                                 .then(Commands.argument("roundRobinLegs", IntegerArgumentType.integer(1, 4))
                                                                                                         .executes(BattleCommand::tournamentConfigure))))))))))
                                 .then(Commands.literal("rules")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("preset", StringArgumentType.word())
                                                         .executes(BattleCommand::tournamentRules))))
                                 .then(Commands.literal("start")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word()).executes(BattleCommand::tournamentStart)))
                                 .then(Commands.literal("finish")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word()).executes(BattleCommand::tournamentFinish)))
                                 .then(Commands.literal("cancel")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word()).executes(BattleCommand::tournamentCancel)))
                                 .then(Commands.literal("delete")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word()).executes(BattleCommand::tournamentDelete)))
                                 .then(Commands.literal("signup")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.literal("open").executes(ctx -> tournamentSignup(ctx, true)))
                                                 .then(Commands.literal("close").executes(ctx -> tournamentSignup(ctx, false)))))
                                 .then(Commands.literal("seed")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("player", StringArgumentType.word())
                                                         .then(Commands.argument("seed", IntegerArgumentType.integer(1))
                                                                 .executes(BattleCommand::tournamentSeed)))))
                                 .then(Commands.literal("match")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("match", IntegerArgumentType.integer(1))
                                                         .then(Commands.argument("playerA", StringArgumentType.word())
                                                                 .then(Commands.argument("playerB", StringArgumentType.word())
                                                                         .executes(BattleCommand::tournamentMatch))))))
                                 .then(Commands.literal("winner")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("match", IntegerArgumentType.integer(1))
                                                         .then(Commands.argument("player", StringArgumentType.word())
                                                                 .executes(BattleCommand::tournamentWinner)))))
                                 .then(Commands.literal("draw")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("id", StringArgumentType.word())
                                                 .then(Commands.argument("match", IntegerArgumentType.integer(1))
                                                         .executes(BattleCommand::tournamentDraw))))
                                 .then(Commands.literal("give")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("player", EntityArgument.player()).executes(BattleCommand::tournamentGive)))
                                 .then(Commands.literal("give-creator")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("player", EntityArgument.player()).executes(BattleCommand::tournamentGiveCreator)))
                                 .then(Commands.literal("give-info")
-                                        .requires(source -> source.hasPermission(2))
+                                        .requires(source -> source.hasPermission(ConfigManager.get().permissions.admin))
                                         .then(Commands.argument("player", EntityArgument.player()).executes(BattleCommand::giveInformationViewer)))
                                 .executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -174,6 +184,21 @@ public final class BattleCommand {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ServerPlayer other = EntityArgument.getPlayer(context, "player");
         ChallengeManager.rematch(player, other);
+        return 1;
+    }
+
+    private static int queueJoin(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        QueueManager.join(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "preset"));
+        return 1;
+    }
+
+    private static int queueLeave(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        QueueManager.leave(context.getSource().getPlayerOrException());
+        return 1;
+    }
+
+    private static int queueStatus(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        QueueManager.status(context.getSource().getPlayerOrException());
         return 1;
     }
 

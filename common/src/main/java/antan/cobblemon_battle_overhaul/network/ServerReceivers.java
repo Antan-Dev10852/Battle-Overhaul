@@ -4,6 +4,7 @@ import antan.cobblemon_battle_overhaul.battle.BattleRuntime;
 import antan.cobblemon_battle_overhaul.challenge.ChallengeContext;
 import antan.cobblemon_battle_overhaul.information.BattleInformationManager;
 import antan.cobblemon_battle_overhaul.challenge.ChallengeManager;
+import antan.cobblemon_battle_overhaul.queue.QueueManager;
 import antan.cobblemon_battle_overhaul.config.ConfigManager;
 import antan.cobblemon_battle_overhaul.preset.PresetManager;
 import antan.cobblemon_battle_overhaul.preview.TeamPreviewManager;
@@ -67,6 +68,14 @@ public final class ServerReceivers {
         PayloadRouter.onServer(BattleInformationRequestPayload.class, BattleInformationRequestPayload.ID,
                 (payload, player) -> BattleInformationManager.request(player, payload.tab(),
                         payload.leaderboard(), payload.page()));
+
+        PayloadRouter.onServer(RandomQueueActionPayload.class, RandomQueueActionPayload.ID, (payload, player) -> {
+            switch (payload.action()) {
+                case RandomQueueActionPayload.JOIN -> QueueManager.join(player, payload.pool());
+                case RandomQueueActionPayload.LEAVE -> QueueManager.leave(player);
+                default -> QueueManager.status(player);
+            }
+        });
 
         PayloadRouter.onServer(PresetActionPayload.class, PresetActionPayload.ID, (payload, player) -> {
             switch (payload.action()) {

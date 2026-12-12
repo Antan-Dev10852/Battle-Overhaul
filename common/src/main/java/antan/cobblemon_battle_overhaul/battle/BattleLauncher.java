@@ -15,7 +15,11 @@ import com.cobblemon.mod.common.battles.BattleStartResult;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
+import antan.cobblemon_battle_overhaul.CobblemonBattleOverhaul;
+import antan.cobblemon_battle_overhaul.abuse.AntiAbuse;
 import antan.cobblemon_battle_overhaul.challenge.ChallengeManager;
+import antan.cobblemon_battle_overhaul.permission.BattlePermissions;
+import antan.cobblemon_battle_overhaul.reward.RewardManager;
 import antan.cobblemon_battle_overhaul.tournament.TournamentManager;
 import antan.cobblemon_battle_overhaul.replay.ReplayManager;
 import antan.cobblemon_battle_overhaul.preview.PreviewEntry;
@@ -751,12 +755,22 @@ public final class BattleLauncher {
         if (TournamentManager.onBattleEnded(tracked.first(), tracked.second(), winnerId, tracked.server())) {
             return;
         }
-        if (winnerId != null && (winnerId.equals(tracked.first()) || winnerId.equals(tracked.second()))) {
+        boolean unrated = AntiAbuse.isTooShortToRate(tracked.startedAt());
+        if (unrated) {
+            notifyUnrated(tracked.server(), tracked.first(), tracked.second(), tracked.firstName(), tracked.secondName());
+        } else if (winnerId != null && (winnerId.equals(tracked.first()) || winnerId.equals(tracked.second()))) {
             UUID loserId = winnerId.equals(tracked.first()) ? tracked.second() : tracked.first();
-            EloManager.Change change = EloManager.recordWin(winnerId, loserId, eloPool);
+            double scale = AntiAbuse.eloScale(winnerId, loserId);
+            EloManager.Change change = EloManager.recordWin(winnerId, loserId, eloPool, scale);
+            AntiAbuse.recordRated(winnerId, loserId);
             EloManager.notifyWin(tracked.server(), winnerId, loserId, eloPool, change);
+            if (change != null) {
+                RewardManager.onEloChange(tracked.server(), winnerId, change.globalFirstBefore(), change.globalFirstAfter());
+            }
         } else if (winnerId == null) {
-            EloManager.Change change = EloManager.recordDraw(tracked.first(), tracked.second(), eloPool);
+            double scale = AntiAbuse.eloScale(tracked.first(), tracked.second());
+            EloManager.Change change = EloManager.recordDraw(tracked.first(), tracked.second(), eloPool, scale);
+            AntiAbuse.recordRated(tracked.first(), tracked.second());
             EloManager.notifyDraw(tracked.server(), tracked.first(), tracked.second(), eloPool, change);
         }
         ChallengeManager.remember(tracked.first(), tracked.second(), tracked.settings());
@@ -780,6 +794,26 @@ public final class BattleLauncher {
                 if (loser.getUuid().equals(tracked.second())) {
                     ChallengeManager.rematch(second, first);
                     break;
+                }
+            }
+        }
+    }
+
+    private static void notifyUnrated(MinecraftServer server, UUID firstId, UUID secondId,
+                                      String firstName, String secondName) {
+        Component text = Component.literal("This battle ended too quickly to be rated, so Elo was not changed.")
+                .withStyle(ChatFormatting.YELLOW);
+        ServerPlayer first = server.getPlayerList().getPlayer(firstId);
+        ServerPlayer second = server.getPlayerList().getPlayer(secondId);
+        if (first != null) first.sendSystemMessage(text);
+        if (second != null) second.sendSystemMessage(text);
+        CobblemonBattleOverhaul.LOGGER.info("Unrated short battle between {} and {}", firstName, secondName);
+        if (ConfigManager.get().antiAbuse.notifyOperators) {
+            Component alert = Component.literal("[Battle Overhaul] Short battle between " + firstName + " and "
+                    + secondName + " was not rated.").withStyle(ChatFormatting.GRAY);
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (BattlePermissions.has(player, BattlePermissions.Node.ADMIN)) {
+                    player.sendSystemMessage(alert);
                 }
             }
         }
